@@ -1076,9 +1076,13 @@ private func SwiftBackedSuspendFunction_invoke(_ closure: @escaping @isolated(an
                 try continuationWrapper.call(method: Java_SwiftContinuationWrapper_success_methodID, options: [], args: [return_java])
             }
         } catch {
-            try jniContext {
+            jniContext {
                 let error_java = JThrowable.toThrowable(error, options: options).toJavaParameter(options: options)
-                try continuationWrapper.call(method: Java_SwiftContinuationWrapper_failure_methodID, options: [], args: [error_java])
+                do {
+                    try continuationWrapper.call(method: Java_SwiftContinuationWrapper_failure_methodID, options: [], args: [error_java])
+                } catch {
+                    fatalError("Unable to resume Kotlin continuation with failure: \(error)")
+                }
             }
         }
     }
